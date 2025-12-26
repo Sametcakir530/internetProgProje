@@ -1,0 +1,89 @@
+﻿@model List<KulupYonetimSistemi.Models.Event>
+
+@{
+    ViewData["Title"] = "Ana Sayfa";
+}
+
+<div class="p-5 mb-4 bg-light rounded-3 shadow-sm text-center">
+    <div class="container-fluid py-5">
+        <h1 class="display-5 fw-bold text-primary">Kampüs Etkinliklerine Katıl!</h1>
+        <p class="col-md-8 fs-4 mx-auto">
+            Kulüplerin düzenlediği en son etkinlikleri takip et, hemen kayıt ol ve sosyalleşmeye başla.
+        </p>
+        @if (!User.Identity.IsAuthenticated)
+        {
+            <a href="/Auth/Register" class="btn btn-primary btn-lg px-4 gap-3">Hemen Kayıt Ol</a>
+            <a href="/Auth/Login" class="btn btn-outline-secondary btn-lg px-4">Giriş Yap</a>
+        }
+        else
+        {
+            <a href="/Event/Index" class="btn btn-primary btn-lg px-4">Tüm Etkinlikleri Gör</a>
+        }
+    </div>
+</div>
+
+<div class="container">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="border-start border-4 border-primary ps-3">🔥 Yaklaşan Etkinlikler</h3>
+        <a href="/Event/Index" class="text-decoration-none">Tümünü Gör &rarr;</a>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-3 g-4 mb-5">
+        @if (Model.Any())
+        {
+            @foreach (var item in Model)
+            {
+                <div class="col">
+                    <div class="card h-100 shadow-sm border-0 hover-effect">
+                        <div class="card-body">
+                            <span class="badge bg-warning text-dark mb-2">@item.Club?.Ad</span>
+                            <h5 class="card-title">@item.Baslik</h5>
+                            <p class="card-text text-muted small">
+
+                                <i class="bi bi-calendar-event"></i>
+                                @(item.BaslangicTarihi.HasValue? item.BaslangicTarihi.Value.ToString("dd MMMM HH:mm") : "Tarih Belirlenmedi")
+                                <br />
+
+                                <i class="bi bi-geo-alt"></i> @item.Konum
+                            </p>
+                            <a href="/Event/Details/@item.Id" class="btn btn-sm btn-outline-primary w-100">İncele</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12">
+                <div class="alert alert-info">Şu an planlanmış yaklaşan etkinlik bulunmuyor.</div>
+            </div>
+        }
+    </div>
+
+    <h3 class="border-start border-4 border-success ps-3 mb-3">🏢 Kulüplerimiz</h3>
+    <div class="row row-cols-2 row-cols-md-4 g-3 mb-5">
+        @if (ViewBag.Clubs != null)
+        {
+            foreach (var club in (List<KulupYonetimSistemi.Models.Club>)ViewBag.Clubs)
+            {
+                <div class="col">
+                    <div class="card h-100 text-center p-3 border-0 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title text-success">@club.Ad</h5>
+                            <a href="/Club/Details/@club.Id" class="btn btn-sm btn-light stretched-link">Profili Gör</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+</div>
+
+<style>
+    .hover-effect:hover {
+        transform: translateY(-5px);
+        transition: transform 0.3s ease;
+    }
+</style>

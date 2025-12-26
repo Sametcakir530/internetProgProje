@@ -1,0 +1,91 @@
+﻿@model List<KulupYonetimSistemi.Models.EventRegistration>
+@{
+    ViewData["Title"] = "Katılımcı Yönetimi";
+}
+
+<div class="container mt-4">
+    <h3>👥 Katılımcı Yönetimi (AJAX)</h3>
+    <a href="/Admin/ManageEvents" class="btn btn-secondary mb-3">Geri Dön</a>
+
+    <table class="table table-bordered table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Öğrenci</th>
+                <th>Kayıt Tarihi</th>
+                <th>Mevcut Durum</th>
+                <th>Durum Değiştir (AJAX)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        @item.User?.AdSoyad <br />
+                        <small class="text-muted">@item.User?.Email</small>
+                    </td>
+                    <td>@item.KayitTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+
+                    <td id="status-text-@item.Id" class="fw-bold">
+                        @if (item.OnayDurumu == "Onaylı")
+                        {
+                            <span class="text-success">Onaylı</span>
+                        }
+                        else if (item.OnayDurumu == "Reddedildi")
+                        {
+
+                            <span class="text-danger">Reddedildi</span>
+                        }
+                        else
+                        {
+
+                            <span class="text-warning">Beklemede</span>
+                        }
+                    </td>
+
+                    <td>
+                        <button class="btn btn-sm btn-success" onclick="updateStatus(@item.Id, 'Onaylı')">✅ Onayla</button>
+                        <button class="btn btn-sm btn-danger" onclick="updateStatus(@item.Id, 'Reddedildi')">❌ Reddet</button>
+                        <button class="btn btn-sm btn-warning" onclick="updateStatus(@item.Id, 'Beklemede')">⏳ Beklet</button>
+
+                        <span id="msg-@item.Id" class="ms-2 small text-info" style="display:none;"></span>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        function updateStatus(id, newStatus) {
+            // Bilgi mesajı göster
+            $("#msg-" + id).text("Güncelleniyor...").show();
+
+            $.ajax({
+                url: '/Admin/ChangeStatusAjax', // Controller'daki yeni metodumuz
+                type: 'POST',
+                data: { id: id, newStatus: newStatus },
+                success: function (res) {
+                    if (res.success) {
+                        // 1. Tablodaki metni güncelle
+                        var colorClass = "text-warning";
+                        if(newStatus === "Onaylı") colorClass = "text-success";
+                        if(newStatus === "Reddedildi") colorClass = "text-danger";
+
+                        $("#status-text-" + id).html('<span class="' + colorClass + '">' + newStatus + '</span>');
+
+                        // 2. Başarı mesajı
+                        $("#msg-" + id).text("Tamamlandı!").fadeOut(2000);
+                    } else {
+                        alert(res.message);
+                    }
+                },
+                error: function () {
+                    alert("Hata oluştu!");
+                }
+            });
+        }
+    </script>
+}

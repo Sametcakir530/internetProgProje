@@ -1,0 +1,48 @@
+﻿@model KulupYonetimSistemi.Models.User
+
+@{
+    ViewData["Title"] = "Kayıt Ol";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-success text-white text-center">
+                    <h3>📝 Öğrenci Kaydı</h3>
+                </div>
+                <div class="card-body p-4">
+
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger">@ViewBag.Error</div>
+                    }
+
+                    <form action="/Auth/Register" method="post">
+
+                        <div class="mb-3">
+                            <label class="form-label">Ad Soyad</label>
+                            <input type="text" name="AdSoyad" class="form-control" required placeholder="Adınız Soyadınız" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">E-Posta Adresi</label>
+                            <input type="email" name="Email" class="form-control" required placeholder="ornek@uni.edu.tr" />
+                            <div class="form-text">Üniversite mail adresinizi kullanmanız önerilir.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Şifre</label>
+                            <input type="password" name="Sifre" class="form-control" required placeholder="******" />
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success py-2">Kayıt Ol</button>
+                            <a href="/Auth/Login" class="btn btn-outline-secondary">Giriş Ekranına Dön</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

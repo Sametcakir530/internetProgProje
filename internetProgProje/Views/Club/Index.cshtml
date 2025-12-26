@@ -1,0 +1,46 @@
+﻿@model List<KulupYonetimSistemi.Models.Club>
+@{
+    ViewData["Title"] = "Kulüpler";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>🏢 Öğrenci Kulüpleri</h2>
+        @if (User.IsInRole("Admin"))
+        {
+            <a href="/Club/Create" class="btn btn-success">+ Yeni Kulüp Ekle</a>
+        }
+    </div>
+
+    <div class="row">
+        @foreach (var item in Model)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="card-title text-primary">@item.Ad</h5>
+                        <p class="card-text text-muted">
+                            @(item.Aciklama != null && item.Aciklama.Length > 100 ? item.Aciklama.Substring(0, 100) + "..." : item.Aciklama)
+                        </p>
+
+                        <small class="text-secondary">
+                            📅 Kuruluş: @(item.KurulusTarihi.HasValue? item.KurulusTarihi.Value.ToString("dd.MM.yyyy") : "-")
+                        </small>
+
+                    </div>
+                    <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+                        <a href="/Club/Details/@item.Id" class="btn btn-outline-primary btn-sm">Detaylar</a>
+
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <div>
+                                <a href="/Club/Edit/@item.Id" class="btn btn-warning btn-sm"><i class="bi bi-pencil"></i></a>
+                                <a href="/Club/Delete/@item.Id" class="btn btn-danger btn-sm" onclick="return confirm('Silmek istediğine emin misin?')"><i class="bi bi-trash"></i></a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

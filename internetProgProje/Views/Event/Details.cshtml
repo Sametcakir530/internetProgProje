@@ -1,0 +1,79 @@
+﻿@model KulupYonetimSistemi.Models.Event
+
+@{
+    ViewData["Title"] = "Etkinlik Detayı";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h3>@Model.Baslik</h3>
+        </div>
+        <div class="card-body">
+            <h5 class="text-muted">@Model.Club?.Ad</h5>
+            <p>@Model.Aciklama</p>
+            <hr />
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>📍 Konum:</strong> @Model.Konum</p>
+                    <p><strong>📅 Başlangıç:</strong> @Model.BaslangicTarihi?.ToString("dd.MM.yyyy HH:mm")</p>
+                    <p><strong>📅 Bitiş:</strong> @Model.BitisTarihi?.ToString("dd.MM.yyyy HH:mm")</p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <h4 class="text-info">Kontenjan: @Model.Kontenjan</h4>
+                </div>
+            </div>
+
+            <div class="mt-4 text-center">
+                <button id="btnJoin" data-id="@Model.Id" class="btn btn-success btn-lg px-5">
+                    🚀 Etkinliğe Kayıt Ol
+                </button>
+                <a href="/Event/Index" class="btn btn-secondary btn-lg">Geri Dön</a>
+            </div>
+
+            <div id="resultMessage" class="mt-3 text-center" style="display:none;"></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $("#btnJoin").click(function () {
+                var eventId = $(this).data("id");
+                var btn = $(this);
+
+                // Butonu pasif yap (çift tıklamayı önle)
+                btn.prop("disabled", true).text("İşleniyor...");
+
+                $.ajax({
+                    url: '/Event/JoinEvent',
+                    type: 'POST',
+                    data: { eventId: eventId },
+                    success: function (response) {
+                        if (response.success) {
+                            $("#resultMessage")
+                                .removeClass("alert-danger")
+                                .addClass("alert alert-success")
+                                .text(response.message)
+                                .fadeIn();
+                            btn.text("Kayıt Başarılı ✅");
+                        } else {
+                            $("#resultMessage")
+                                .removeClass("alert-success")
+                                .addClass("alert alert-danger")
+                                .text(response.message)
+                                .fadeIn();
+                            btn.prop("disabled", false).text("🚀 Etkinliğe Kayıt Ol"); // Hata varsa butonu aç
+                        }
+                    },
+                    error: function () {
+                        alert("Sunucu hatası oluştu!");
+                        btn.prop("disabled", false).text("🚀 Etkinliğe Kayıt Ol");
+                    }
+                });
+            });
+        });
+    </script>
+}

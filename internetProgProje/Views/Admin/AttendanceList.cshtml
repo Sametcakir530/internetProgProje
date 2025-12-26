@@ -1,0 +1,123 @@
+﻿@model List<KulupYonetimSistemi.Models.EventRegistration>
+
+@{
+    ViewData["Title"] = "Yoklama Listesi";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3>📋 Genel Yoklama Listesi</h3>
+        <button onclick="window.print()" class="btn btn-outline-secondary">
+            <i class="bi bi-printer"></i> Listeyi Yazdır
+        </button>
+    </div>
+
+    <div class="card p-3 mb-4 bg-light shadow-sm">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-8">
+                <label class="form-label fw-bold">Etkinlik Seçin:</label>
+                <select name="eventId" class="form-select">
+                    <option value="">-- Tüm Etkinlikleri Göster --</option>
+                    @foreach (var evt in (List<KulupYonetimSistemi.Models.Event>)ViewBag.Events)
+                    {
+                        <option value="@evt.Id">@evt.Baslik (@evt.BaslangicTarihi.Value.ToString("dd.MM.yyyy"))</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search"></i> Listeyi Getir
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-body p-0">
+            <table class="table table-striped table-hover mb-0 align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Etkinlik Adı</th>
+                        <th>Öğrenci Ad Soyad</th>
+                        <th>Öğrenci No / Email</th>
+                        <th class="text-center">Onay Durumu</th>
+                        <th class="text-center">Yoklama Durumu</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold text-primary">@item.Event?.Baslik</td>
+                                <td>@item.User?.AdSoyad</td>
+                                <td class="text-muted small">@item.User?.Email</td>
+                                <td class="text-center">
+                                    @if (item.OnayDurumu == "Onaylı")
+                                    {
+                                        <span class="badge bg-success">Onaylı</span>
+                                    }
+                                    else if (item.OnayDurumu == "Reddedildi")
+                                    {
+                                        <span class="badge bg-danger">Reddedildi</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">Beklemede</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    @if (item.KatilimDurumu)
+                                    {
+                                        <span class="badge bg-primary fs-6 px-3">
+                                            <i class="bi bi-check-circle-fill"></i> GELDİ
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary fs-6 px-3">
+                                            <i class="bi bi-dash-circle"></i> GELMEDİ
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">
+                                <i class="bi bi-info-circle"></i> Gösterilecek kayıt bulunamadı.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    @@media print {
+        body * {
+            visibility: hidden;
+        }
+
+        .container, .container * {
+            visibility: visible;
+        }
+
+        .container {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+        }
+
+        .btn, form { /* Yazdırırken butonları ve formu gizle */
+            display: none !important;
+        }
+    }
+</style>

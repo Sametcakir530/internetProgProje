@@ -1,0 +1,106 @@
+﻿@model dynamic
+
+@{
+    ViewData["Title"] = "Yönetim Paneli";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>📊 Yönetim Paneli (Dashboard)</h2>
+        <span class="badge bg-secondary">v1.0</span>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary shadow h-100">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-people-fill"></i> Toplam Kulüp</h5>
+                    <h2 class="display-4 fw-bold">@ViewBag.TotalClubs</h2>
+                </div>
+                <div class="card-footer d-flex align-items-center justify-content-between">
+                    <a href="/Admin/ManageClubs" class="text-white text-decoration-none small">Detaylar</a>
+                    <i class="bi bi-chevron-right"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-success shadow h-100">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-calendar-check"></i> Toplam Etkinlik</h5>
+                    <h2 class="display-4 fw-bold">@ViewBag.TotalEvents</h2>
+                </div>
+                <div class="card-footer d-flex align-items-center justify-content-between">
+                    <a href="/Admin/ManageEvents" class="text-white text-decoration-none small">Detaylar</a>
+                    <i class="bi bi-chevron-right"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-info shadow h-100">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-person-badge"></i> Toplam Üye</h5>
+                    <h2 class="display-4 fw-bold">@ViewBag.TotalUsers</h2>
+                </div>
+                <div class="card-footer d-flex align-items-center justify-content-between">
+                    <span class="small">Sistemdeki Öğrenciler</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-warning shadow h-100">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-hourglass-split"></i> Bekleyen Onay</h5>
+                    <h2 class="display-4 fw-bold">@ViewBag.PendingApprovals</h2>
+                </div>
+                <div class="card-footer d-flex align-items-center justify-content-between">
+                    <a href="/Admin/ManageEvents?status=Planlandı" class="text-white text-decoration-none small">İncele</a>
+                    <i class="bi bi-exclamation-circle"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h4 class="mb-3 text-secondary"><i class="bi bi-lightning-charge"></i> Hızlı İşlemler ve Raporlar</h4>
+    <div class="row g-4">
+
+        <div class="col-md-4">
+            <div class="card bg-dark text-white shadow h-100">
+                <div class="card-body d-flex flex-column justify-content-center align-items-center text-center">
+                    <i class="bi bi-clipboard-check display-4 mb-3"></i>
+                    <h5 class="card-title">Yoklama Listesi</h5>
+                    <p class="card-text small text-white-50">Etkinliklerin katılım raporlarını görüntüle ve yazdır.</p>
+                    <a href="/Admin/AttendanceList" class="btn btn-light w-100 fw-bold stretched-link">
+                        Listeyi Görüntüle
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-primary shadow h-100">
+                <div class="card-body d-flex flex-column justify-content-center align-items-center text-center">
+                    <i class="bi bi-calendar-plus display-4 mb-3 text-primary"></i>
+                    <h5 class="card-title text-primary">Yeni Etkinlik</h5>
+                    <p class="card-text small text-muted">Sisteme yeni bir etkinlik planla.</p>
+                    <a href="/Event/Create" class="btn btn-outline-primary w-100 stretched-link">Ekle</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-dark shadow h-100">
+                <div class="card-body d-flex flex-column justify-content-center align-items-center text-center">
+                    <i class="bi bi-people display-4 mb-3 text-dark"></i>
+                    <h5 class="card-title text-dark">Kulüpleri Yönet</h5>
+                    <p class="card-text small text-muted">Kulüpleri aktifleştir veya pasifleştir.</p>
+                    <a href="/Admin/ManageClubs" class="btn btn-outline-dark w-100 stretched-link">Yönet</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

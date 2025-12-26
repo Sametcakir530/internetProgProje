@@ -1,0 +1,116 @@
+﻿@model List<KulupYonetimSistemi.Models.EventRegistration>
+
+@if (Model == null || !Model.Any())
+{
+    <div class="alert alert-warning text-center">
+        <i class="bi bi-info-circle"></i> Bu etkinliğe henüz kayıt olan öğrenci yok.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Öğrenci Bilgisi</th>
+                    <th>Kayıt Tarihi</th>
+                    <th class="text-center" style="width: 240px;">Onay İşlemleri</th>
+                    <th class="text-center" style="width: 160px;">Yoklama (Katılım)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-bold">@item.User?.AdSoyad</div>
+                            <small class="text-muted">@item.User?.Email</small>
+                        </td>
+                        <td>@item.KayitTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+
+                        <td class="text-center">
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button type="button" class="btn @(item.OnayDurumu == "Onaylı" ? "btn-success" : "btn-outline-success")"
+                                        onclick="changeStatus(@item.Id, 'Onaylı', this)" title="Onayla">
+                                    <i class="bi bi-check-lg"></i>
+                                </button>
+
+                                <button type="button" class="btn @(item.OnayDurumu == "Reddedildi" ? "btn-danger" : "btn-outline-danger")"
+                                        onclick="changeStatus(@item.Id, 'Reddedildi', this)" title="Reddet">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+
+                                <button type="button" class="btn @(item.OnayDurumu == "Beklemede" ? "btn-warning" : "btn-outline-warning")"
+                                        onclick="changeStatus(@item.Id, 'Beklemede', this)" title="Beklemeye Al">
+                                    <i class="bi bi-hourglass"></i>
+                                </button>
+                            </div>
+                            <div class="small mt-1 text-muted status-text">
+                                Mevcut: <strong>@item.OnayDurumu</strong>
+                            </div>
+                        </td>
+
+                        <td class="text-center">
+                            <button type="button" id="btn-att-@item.Id"
+                                    class="btn btn-sm w-100 @(item.KatilimDurumu ? "btn-primary" : "btn-outline-secondary")"
+                                    onclick="toggleAttendance(@item.Id)">
+                                @if (item.KatilimDurumu)
+                                {
+                                    <span><i class="bi bi-person-check-fill"></i> Geldi</span>
+                                }
+                                else
+                                {
+                                    <span><i class="bi bi-person-dash"></i> Gelmedi</span>
+                                }
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // 1. Onay Durumu Değiştirme
+        function changeStatus(id, status, btn) {
+            $.post("/Admin/ChangeStatusAjax", { id: id, newStatus: status }, function (res) {
+                if (res.success) {
+                    // Buton renklerini güncelle
+                    var group = $(btn).parent();
+                    group.find("button").removeClass("btn-success btn-danger btn-warning")
+                         .addClass(function(i, c) { return c.replace('btn-', 'btn-outline-'); });
+
+                    // Tıklanan butonu dolu renk yap
+                    if(status === 'Onaylı') $(btn).removeClass("btn-outline-success").addClass("btn-success");
+                    if(status === 'Reddedildi') $(btn).removeClass("btn-outline-danger").addClass("btn-danger");
+                    if(status === 'Beklemede') $(btn).removeClass("btn-outline-warning").addClass("btn-warning");
+
+                    // Alttaki metni güncelle
+                    $(btn).closest("td").find(".status-text strong").text(status);
+                } else {
+                    alert("Hata: " + res.message);
+                }
+            });
+        }
+
+        // 2. Yoklama (Geldi/Gelmedi) Değiştirme
+        function toggleAttendance(id) {
+            $.post("/Admin/ToggleAttendanceAjax", { id: id }, function (res) {
+                if (res.success) {
+                    var btn = $("#btn-att-" + id);
+                    if (res.isPresent) {
+                        // Eğer durumu TRUE (Geldi) olduysa Mavi yap
+                        btn.removeClass("btn-outline-secondary").addClass("btn-primary");
+                        btn.html('<i class="bi bi-person-check-fill"></i> Geldi');
+                    } else {
+                        // Eğer durumu FALSE (Gelmedi) olduysa Gri yap
+                        btn.removeClass("btn-primary").addClass("btn-outline-secondary");
+                        btn.html('<i class="bi bi-person-dash"></i> Gelmedi');
+                    }
+                } else {
+                    alert("İşlem başarısız.");
+                }
+            });
+        }
+    </script>
+}

@@ -1,0 +1,83 @@
+﻿@model List<KulupYonetimSistemi.Models.Event>
+
+@{
+    ViewData["Title"] = "Etkinlik Yönetimi";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="alert alert-primary d-flex justify-content-between align-items-center">
+        <h3 class="mb-0">⚙️ Admin Etkinlik Yönetimi</h3>
+        <span class="badge bg-white text-primary fs-6">Admin Paneli</span>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-body p-0">
+            <table class="table table-striped table-hover mb-0">
+                <thead class="bg-dark text-white">
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Etkinlik Adı</th>
+                        <th>Kulüp</th>
+                        <th>Durum</th>
+                        <th class="text-center" style="width: 250px;">YÖNETİM BUTONU</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.BaslangicTarihi.Value.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td class="fw-bold">@item.Baslik</td>
+                            <td>@item.Club?.Ad</td>
+                            <td>@item.Durum</td>
+
+                            <td class="text-center">
+                                <button type="button" class="btn btn-primary fw-bold w-100" onclick="loadParticipants(@item.Id)">
+                                    KATILIMCILAR & YOKLAMA
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalParticipants" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">Katılımcı Listesi</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="modalBodyContent">
+                Yükleniyor...
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function loadParticipants(eventId) {
+            var myModal = new bootstrap.Modal(document.getElementById('modalParticipants'));
+            myModal.show();
+
+            $("#modalBodyContent").html('<div class="text-center p-4">Veriler Yükleniyor...</div>');
+
+            $.ajax({
+                url: '/Admin/GetParticipants',
+                type: 'GET',
+                data: { eventId: eventId },
+                success: function (res) {
+                    $("#modalBodyContent").html(res);
+                },
+                error: function () {
+                    $("#modalBodyContent").html('<div class="alert alert-danger">Hata oluştu!</div>');
+                }
+            });
+        }
+    </script>
+}

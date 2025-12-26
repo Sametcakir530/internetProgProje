@@ -1,0 +1,104 @@
+﻿@model List<KulupYonetimSistemi.Models.Event>
+
+@{
+    ViewData["Title"] = "Etkinlikler";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>📅 Tüm Etkinlikler</h2>
+
+        @if (User.IsInRole("Admin"))
+        {
+            <a href="/Event/Create" class="btn btn-success shadow-sm">
+                <i class="bi bi-plus-circle"></i> Yeni Etkinlik Ekle
+            </a>
+        }
+    </div>
+
+    <div class="card p-4 mb-4 bg-light shadow-sm border-0">
+        <div class="row g-3">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                    <input type="text" id="txtSearch" class="form-control" placeholder="Etkinlik adı veya açıklama ara..." />
+                </div>
+            </div>
+
+            <div class="col-md-5">
+                <select id="ddlClub" class="form-select">
+                    <option value="0" selected>-- Tüm Kulüpler --</option>
+                    @if (ViewBag.Clubs != null)
+                    {
+                        foreach (var club in (List<KulupYonetimSistemi.Models.Club>)ViewBag.Clubs)
+                        {
+                            <option value="@club.Id">@club.Ad</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <button type="button" id="btnFilter" class="btn btn-primary w-100">
+                    <i class="bi bi-filter"></i> Filtrele
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="eventListContainer">
+        <partial name="_EventListPartial" model="Model" />
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function () {
+
+            // Ortak Filtreleme Fonksiyonu
+            function VerileriGetir() {
+                var txt = $("#txtSearch").val();
+                var cId = $("#ddlClub").val();
+
+                // Opaklık efekti (kullanıcı işlemin sürdüğünü anlasın)
+                $("#eventListContainer").css("opacity", "0.5");
+
+                $.ajax({
+                    url: '/Event/FilterEvents',
+                    type: 'GET',
+                    data: { searchText: txt, clubId: cId },
+                    success: function (response) {
+                        $("#eventListContainer").html(response).css("opacity", "1");
+                    },
+                    error: function () {
+                        alert("Veriler yüklenirken bir hata oluştu.");
+                        $("#eventListContainer").css("opacity", "1");
+                    }
+                });
+            }
+
+            // Tetikleyiciler
+            $("#btnFilter").click(function () { VerileriGetir(); });
+            $("#ddlClub").change(function () { VerileriGetir(); });
+            $("#txtSearch").keypress(function (e) {
+                if (e.which == 13) VerileriGetir(); // Enter tuşu
+            });
+        });
+
+        // Etkinliğe Katılma Fonksiyonu (Öğrenciler için)
+        function joinEvent(id) {
+            if (!confirm("Bu etkinliğe kayıt olmak istiyor musunuz?")) return;
+
+            $.post("/Event/JoinEvent", { eventId: id }, function (res) {
+                if (res.success) {
+                    alert(res.message);
+                    location.reload(); // Sayfayı yenile ki kontenjan güncellensin
+                } else {
+                    alert(res.message);
+                }
+            });
+        }
+    </script>
+}

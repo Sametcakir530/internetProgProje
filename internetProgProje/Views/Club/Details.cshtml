@@ -1,0 +1,59 @@
+﻿@model KulupYonetimSistemi.Models.Club
+
+@{
+    ViewData["Title"] = "Kulüp Detayı";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-lg">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h3 class="mb-0">@Model.Ad</h3>
+            <span class="badge bg-light text-primary">
+                @(Model.AktifMi ? "Aktif Kulüp" : "Pasif")
+            </span>
+        </div>
+        <div class="card-body">
+
+            <div class="row mb-4">
+                <div class="col-md-12">
+                    <h5 class="text-muted">Kulüp Hakkında</h5>
+                    <p class="lead">
+                        @if (!string.IsNullOrEmpty(Model.Aciklama))
+                        {
+                            @Model.Aciklama
+                        }
+                        else
+                        {
+                            <span class="text-muted fst-italic">Bu kulüp için henüz bir açıklama girilmemiş.</span>
+                        }
+                    </p>
+                </div>
+            </div>
+
+            <hr />
+
+            <div class="row">
+                <div class="col-md-6">
+                    <strong>📅 Kuruluş Tarihi:</strong>
+                    <span class="ms-2">
+                        @(Model.KurulusTarihi.HasValue? Model.KurulusTarihi.Value.ToString("dd MMMM yyyy") : "Belirtilmemiş")
+                    </span>
+                </div>
+                <div class="col-md-6 text-end">
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a href="/Club/Edit/@Model.Id" class="btn btn-warning">
+                            <i class="bi bi-pencil"></i> Düzenle
+                        </a>
+                    }
+                </div>
+            </div>
+
+        </div>
+        <div class="card-footer bg-light">
+            <a href="/Club/Index" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Listeye Dön
+            </a>
+        </div>
+    </div>
+</div>

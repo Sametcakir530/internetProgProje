@@ -1,0 +1,57 @@
+﻿@model List<KulupYonetimSistemi.Models.EventRegistration>
+
+<div class="container mt-4">
+    <h2><i class="bi bi-person-lines-fill"></i> Profilim ve Etkinliklerim</h2>
+    <hr />
+
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-info">
+            Henüz hiçbir etkinliğe kayıt olmadınız. <a href="/Event/Index">Etkinliklere göz atın!</a>
+        </div>
+    }
+    else
+    {
+        <table class="table table-hover shadow-sm">
+            <thead class="table-light">
+                <tr>
+                    <th>Etkinlik</th>
+                    <th>Kulüp</th>
+                    <th>Tarih</th>
+                    <th>Başvuru Durumu</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <strong>@item.Event.Baslik</strong><br />
+                            <small class="text-muted">@item.Event.Konum</small>
+                        </td>
+                        <td>@item.Event.Club.Ad</td>
+                        <td>@item.Event.BaslangicTarihi?.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>
+                            @if (item.OnayDurumu == "Onaylı")
+                            {
+                                <span class="badge bg-success">Onaylandı</span>
+                            }
+                            else if (item.OnayDurumu == "Reddedildi")
+                            {
+                                <span class="badge bg-danger">Reddedildi</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">Beklemede</span>
+                            }
+                        </td>
+                        <td>
+                            <a href="/Event/Details/@item.EventId" class="btn btn-sm btn-outline-primary">Detay</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

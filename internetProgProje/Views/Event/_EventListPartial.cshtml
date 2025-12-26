@@ -1,0 +1,85 @@
+﻿@model List<KulupYonetimSistemi.Models.Event>
+
+@if (Model == null || !Model.Any())
+{
+    <div class="alert alert-warning text-center">
+        <i class="bi bi-info-circle"></i> Kriterlere uygun etkinlik bulunamadı.
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        @foreach (var item in Model)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm border-0 hover-card">
+                    <div class="position-absolute top-0 start-0 m-2">
+                        <span class="badge bg-primary">@item.Club?.Ad</span>
+                    </div>
+
+                    <div class="card-body mt-4">
+                        <h5 class="card-title fw-bold text-dark">@item.Baslik</h5>
+                        <p class="card-text text-muted small mb-2">
+                            @(item.Aciklama != null && item.Aciklama.Length > 80 ? item.Aciklama.Substring(0, 80) + "..." : item.Aciklama)
+                        </p>
+
+                        <div class="d-flex align-items-center text-secondary small mb-1">
+                            <i class="bi bi-calendar-event me-2"></i>
+                            @(item.BaslangicTarihi.HasValue? item.BaslangicTarihi.Value.ToString("dd.MM.yyyy HH:mm") : "-")
+                        </div>
+                        <div class="d-flex align-items-center text-secondary small">
+                            <i class="bi bi-geo-alt me-2"></i>
+                            @(item.Konum ?? "Konum Belirtilmedi")
+                        </div>
+
+                        @{
+                            int kayitli = item.EventRegistrations?.Count ?? 0;
+                            int kalan = item.Kontenjan - kayitli;
+                            int oran = item.Kontenjan > 0 ? (kayitli * 100 / item.Kontenjan) : 0;
+                            string renk = oran >= 100 ? "bg-danger" : (oran >= 80 ? "bg-warning" : "bg-success");
+                        }
+                        <div class="mt-3">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span>Doluluk: % @oran</span>
+                                <span>(@kalan yer kaldı)</span>
+                            </div>
+                            <div class="progress" style="height: 6px;">
+                                <div class="progress-bar @renk" role="progressbar" style="width: @oran%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-footer bg-white border-top-0 d-flex justify-content-between align-items-center pb-3">
+                        <a href="/Event/Details/@item.Id" class="btn btn-outline-primary btn-sm">İncele</a>
+
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <div class="btn-group">
+                                <a href="/Event/Edit/@item.Id" class="btn btn-warning btn-sm" title="Düzenle">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="/Event/Delete/@item.Id" class="btn btn-danger btn-sm"
+                                   onclick="return confirm('Bu etkinliği silmek istediğinize emin misiniz?');" title="Sil">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        }
+                        else if (User.IsInRole("Ogrenci"))
+                        {
+                            // Öğrenci ise Katıl butonu veya durumu (Bunu AJAX ile yapmıştık)
+                            <button class="btn btn-sm btn-success" onclick="joinEvent(@item.Id)">Katıl</button>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<style>
+    .hover-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 .5rem 1rem rgba(0,0,0,.15) !important;
+        transition: transform 0.3s ease;
+    }
+</style>

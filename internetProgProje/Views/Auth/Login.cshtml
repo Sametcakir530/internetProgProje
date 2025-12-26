@@ -1,0 +1,44 @@
+﻿@{
+    ViewData["Title"] = "Giriş Yap";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white text-center">
+                    <h3>🔐 Giriş Yap</h3>
+                </div>
+                <div class="card-body p-4">
+
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success">@TempData["Success"]</div>
+                    }
+
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger">@ViewBag.Error</div>
+                    }
+
+                    <form action="/Auth/Login" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">E-Posta Adresi</label>
+                            <input type="email" name="email" class="form-control" required placeholder="ornek@uni.edu.tr" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Şifre</label>
+                            <input type="password" name="password" class="form-control" required placeholder="******" />
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-2">Giriş Yap</button>
+                    </form>
+                </div>
+                <div class="card-footer text-center">
+                    <small>Hesabın yok mu? <a href="/Auth/Register" class="fw-bold">Hemen Kayıt Ol</a></small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,95 @@
+﻿@model KulupYonetimSistemi.Models.Event
+
+@{
+    ViewData["Title"] = "Yeni Etkinlik Ekle";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">📅 Yeni Etkinlik Oluştur</h4>
+                </div>
+                <div class="card-body">
+
+                    <form asp-action="Create" method="post">
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Hangi Kulüp Düzenliyor?</label>
+                            <select asp-for="ClubId" class="form-select" asp-items="ViewBag.ClubId">
+                                <option value="">-- Kulüp Seçiniz --</option>
+                            </select>
+                            <span asp-validation-for="ClubId" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Baslik" class="form-label fw-bold">Etkinlik Başlığı</label>
+                            <input asp-for="Baslik" class="form-control" placeholder="Örn: C# Bootcamp" />
+                            <span asp-validation-for="Baslik" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Aciklama" class="form-label">Açıklama</label>
+                            <textarea asp-for="Aciklama" class="form-control" rows="3"></textarea>
+                            <span asp-validation-for="Aciklama" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="BaslangicTarihi" class="form-label fw-bold">Başlangıç Tarihi</label>
+                                <input asp-for="BaslangicTarihi" class="form-control" type="datetime-local"
+                                       value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
+                                <span asp-validation-for="BaslangicTarihi" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="BitisTarihi" class="form-label fw-bold">Bitiş Tarihi</label>
+                                <input asp-for="BitisTarihi" class="form-control" type="datetime-local"
+                                       value="@DateTime.Now.AddHours(2).ToString("yyyy-MM-ddTHH:mm")" />
+                                <span asp-validation-for="BitisTarihi" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Kontenjan" class="form-label fw-bold">Kontenjan</label>
+                                <input asp-for="Kontenjan" class="form-control" type="number" min="1" value="50" />
+                                <span asp-validation-for="Kontenjan" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Konum" class="form-label">Konum / Yer</label>
+                                <input asp-for="Konum" class="form-control" placeholder="Örn: Konferans Salonu" />
+                                <span asp-validation-for="Konum" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Durum" class="form-label">Durum</label>
+                            <select asp-for="Durum" class="form-select">
+                                <option value="Planlandı">Planlandı</option>
+                                <option value="Tamamlandı">Tamamlandı</option>
+                                <option value="İptal">İptal</option>
+                            </select>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="bi bi-check-circle"></i> Etkinliği Kaydet
+                            </button>
+                            <a href="/Event/Index" class="btn btn-secondary">İptal</a>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
